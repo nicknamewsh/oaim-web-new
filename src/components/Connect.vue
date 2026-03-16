@@ -42,29 +42,22 @@
             <!-- 上方卡片：用户表单 -->
             <div 
               class="stack-card stack-card-upper"
-              :style="{ transform: `translateY(${upperCardOffset}px)` }"
+              :class="{ 'highlighted': scrollProgress < 0.5, 'dimmed': scrollProgress >= 0.5 }"
+              :style="{ transform: `translateY(${upperCardOffset}px) rotateX(${upperCardRotateX}deg)` }"
             >
-              <div class="form-section" :class="{ 'success-bg': isSubmitSuccess, 'active-bg': isUpperCardActive }">
+              <div class="form-section" :class="{ 'success-bg': isSubmitSuccess }">
                 <div v-if="!isSubmitted" class="form-wrapper">
-                  <div class="form-row">
-                    <div class="form-field">
-                      <label>称呼：</label>
-                      <input v-model="userName" type="text" class="form-input" placeholder="" />
-                    </div>
-                    <div class="form-field">
-                      <label>电话：</label>
-                      <input v-model="userPhone" type="text" class="form-input" placeholder="" />
-                    </div>
+                  <div class="input-cylinder" :style="{ transform: `perspective(1500px) rotateX(${getInputRowAngle[0]}deg)` }">
+                    <input v-model="userName" type="text" class="form-input" placeholder="称谓" />
                   </div>
-                  <div class="form-row">
-                    <div class="form-field">
-                      <label>公司：</label>
-                      <input v-model="userCompany" type="text" class="form-input" placeholder="" />
-                    </div>
-                    <div class="form-field">
-                      <label>信息：</label>
-                      <input v-model="userMessage" type="text" class="form-input" placeholder="" @keyup.enter="submitMessage" />
-                    </div>
+                  <div class="input-cylinder" :style="{ transform: `perspective(1500px) rotateX(${getInputRowAngle[1]}deg)` }">
+                    <input v-model="userPhone" type="text" class="form-input" placeholder="电话" />
+                  </div>
+                  <div class="input-cylinder" :style="{ transform: `perspective(1500px) rotateX(${getInputRowAngle[2]}deg)` }">
+                    <input v-model="userCompany" type="text" class="form-input" placeholder="公司" />
+                  </div>
+                  <div class="input-cylinder" :style="{ transform: `perspective(1500px) rotateX(${getInputRowAngle[3]}deg)` }">
+                    <input v-model="userMessage" type="text" class="form-input" placeholder="信息" @keyup.enter="submitMessage" />
                   </div>
                   <button
                     @click="submitMessage"
@@ -83,35 +76,31 @@
             <!-- 下方卡片：公司信息 -->
             <div 
               class="stack-card stack-card-lower"
-              :style="{ transform: `translateY(${lowerCardOffset}px)` }"
+              :class="{ 'highlighted': scrollProgress >= 0.5, 'dimmed': scrollProgress < 0.5 }"
+              :style="{ transform: `translateY(${lowerCardOffset}px) rotateX(${lowerCardRotateX}deg)` }"
             >
               <div class="company-info-section">
                 <div class="company-info">
-                  <h3 class="info-title">你好，互相认识一下</h3>
-                  <div class="info-item">
-                    <span class="info-label">电话：</span>
-                    <span class="info-value">13813043023</span>
+                  <div class="info-cylinder" :style="{ transform: `perspective(1500px) rotateX(${getInfoRowAngle[0]}deg)` }">
+                    <h3 class="info-title">你好，互相认识一下</h3>
                   </div>
-                  <div class="info-item">
-                    <span class="info-label">邮箱：</span>
-                    <span class="info-value">miao@oaimdesign.com</span>
+                  <div class="info-cylinder" :style="{ transform: `perspective(1500px) rotateX(${getInfoRowAngle[1]}deg)` }">
+                    <div class="info-item">
+                      <span class="info-label">电话：</span>
+                      <span class="info-value">13813043023</span>
+                    </div>
                   </div>
-                  <div class="info-item">
-                    <span class="info-label">地址：</span>
-                    <span class="info-value">南京市雨花台区龙飞路12号锦都大厦2楼207A室</span>
+                  <div class="info-cylinder" :style="{ transform: `perspective(1500px) rotateX(${getInfoRowAngle[2]}deg)` }">
+                    <div class="info-item">
+                      <span class="info-label">邮箱：</span>
+                      <span class="info-value">miao@oaimdesign.com</span>
+                    </div>
                   </div>
-                  <div class="social-links">
-                    <a
-                      v-for="social in socialPlatforms"
-                      :key="social.name"
-                      :href="social.link"
-                      class="social-icon"
-                      :title="social.name"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <img :src="social.icon" :alt="social.name" />
-                    </a>
+                  <div class="info-cylinder" :style="{ transform: `perspective(1500px) rotateX(${getInfoRowAngle[3]}deg)` }">
+                    <div class="info-item">
+                      <span class="info-label">地址：</span>
+                      <span class="info-value">南京市雨花台区龙飞路12号锦都大厦2楼207A室</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -224,9 +213,42 @@ export default {
     }
   },
   computed: {
-    // 判断上方卡片是否处于激活状态（在屏幕中间）
-    isUpperCardActive() {
-      return this.scrollProgress < 0.5
+    // 上方卡片的翻转角度：向上滚动离开中间时向前翻转
+    upperCardRotateX() {
+      // scrollProgress: 0 = 显示上方卡片, 1 = 显示下方卡片
+      // 当scrollProgress增加时，上方卡片向上移动并翻转
+      return this.scrollProgress * 15 // 最大翻转15度
+    },
+    // 下方卡片的翻转角度：从下方进入中间时向后翻转
+    lowerCardRotateX() {
+      // 当scrollProgress减少时，下方卡片向下移动并翻转
+      return (1 - this.scrollProgress) * -15 // 最大翻转15度
+    },
+    // 圆柱翻转效果：表单和公司信息在同一个圆柱上
+    // 总共8行，表单4行(0-3) + 公司信息4行(4-7)
+    // scrollProgress=0时表单中心在0度，scrollProgress=1时公司信息中心在0度
+    getInputRowAngle() {
+      const angleStep = 4  // 每行间隔4度（更圆润）
+      const scrollRotation = 16  // 圆柱旋转总量 (4行 * 4度)
+      // 表单行的角度：基础位置 + 滚动旋转
+      return {
+        0: 1.5 * angleStep + this.scrollProgress * scrollRotation,   // 称谓：最上方
+        1: 0.5 * angleStep + this.scrollProgress * scrollRotation,   // 电话
+        2: -0.5 * angleStep + this.scrollProgress * scrollRotation,  // 公司
+        3: -1.5 * angleStep + this.scrollProgress * scrollRotation   // 信息：最下方
+      }
+    },
+    // 公司信息行的角度（在圆柱上紧接表单下方）
+    getInfoRowAngle() {
+      const angleStep = 4
+      const scrollRotation = 16
+      // 公司信息行的角度：基础位置 + 滚动旋转
+      return {
+        0: -2.5 * angleStep + this.scrollProgress * scrollRotation,  // 标题：紧接表单
+        1: -3.5 * angleStep + this.scrollProgress * scrollRotation,  // 电话
+        2: -4.5 * angleStep + this.scrollProgress * scrollRotation,  // 邮箱
+        3: -5.5 * angleStep + this.scrollProgress * scrollRotation   // 地址：最下方
+      }
     }
   },
   mounted() {
@@ -715,6 +737,7 @@ export default {
   max-width: 1000px;
   height: 600px;
   overflow: hidden;
+  perspective: 1000px;
 }
 
 /* 堆叠卡片 */
@@ -724,7 +747,8 @@ export default {
   right: 0;
   padding: 0 40px;
   box-sizing: border-box;
-  transition: transform 0.1s ease-out;
+  transition: transform 0.3s ease-out, opacity 0.3s ease-out, filter 0.3s ease-out;
+  transform-style: preserve-3d;
 }
 
 .stack-card-upper {
@@ -737,13 +761,91 @@ export default {
   z-index: 1;
 }
 
-/* 卡片渐变遮罩 */
+/* iOS picker风格：卡片在中间时高亮，离开中间时置灰缩小+翻转 */
+.stack-card.highlighted {
+  opacity: 1;
+  filter: none;
+  transform-origin: center center;
+}
+
+.stack-card.dimmed {
+  opacity: 0.4;
+  filter: grayscale(50%);
+}
+
+/* 上方卡片置灰时向后翻转（向上滚动离开中间） */
+.stack-card-upper.dimmed {
+  transform-origin: center bottom;
+}
+
+/* 下方卡片置灰时向前翻转（从下方进入中间） */
+.stack-card-lower.dimmed {
+  transform-origin: center top;
+}
+
+/* 高亮卡片内的内容样式 */
+.stack-card.highlighted .form-section,
+.stack-card.highlighted .company-info-section {
+  transform: scale(1);
+}
+
+.stack-card.highlighted .form-input {
+  color: #000000;
+  border-color: #cccccc;
+}
+
+.stack-card.highlighted .submit-btn {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.stack-card.highlighted .info-title {
+  color: #000000;
+}
+
+.stack-card.highlighted .info-value {
+  color: #333333;
+}
+
+.stack-card.highlighted .info-label {
+  color: #666666;
+}
+
+/* 置灰卡片内的内容样式 */
+.stack-card.dimmed .form-section,
+.stack-card.dimmed .company-info-section {
+  transform: scale(0.95);
+}
+
+.stack-card.dimmed .form-input {
+  color: #999999;
+  border-color: #e0e0e0;
+}
+
+.stack-card.dimmed .submit-btn {
+  background-color: #cccccc;
+  color: #999999;
+}
+
+.stack-card.dimmed .info-title {
+  color: #999999;
+}
+
+.stack-card.dimmed .info-value {
+  color: #aaaaaa;
+}
+
+.stack-card.dimmed .info-label {
+  color: #cccccc;
+}
+
+/* 卡片渐变遮罩 - iOS picker风格 */
 .stack-fade-top,
 .stack-fade-bottom {
   position: absolute;
   left: 0;
   right: 0;
-  height: 60px;
+  height: 100px;
   pointer-events: none;
   z-index: 10;
 }
@@ -752,6 +854,7 @@ export default {
   top: 0;
   background: linear-gradient(to bottom,
     rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.8) 30%,
     rgba(255, 255, 255, 0) 100%
   );
 }
@@ -760,6 +863,7 @@ export default {
   bottom: 0;
   background: linear-gradient(to top,
     rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.8) 30%,
     rgba(255, 255, 255, 0) 100%
   );
 }
@@ -769,6 +873,7 @@ export default {
 .company-info-section {
   width: 100%;
   max-width: 1000px;
+  transition: transform 0.3s ease-out;
 }
 
 /* 表单区域 */
@@ -779,42 +884,32 @@ export default {
 .form-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-.form-row {
-  display: flex;
-  gap: 40px;
-}
-
-.form-field {
-  flex: 1;
-  display: flex;
-  align-items: center;
   gap: 12px;
 }
 
-.form-field label {
-  font-size: 16px;
-  color: #666666;
-  white-space: nowrap;
-  min-width: 50px;
+/* 输入框圆柱翻转容器 */
+.input-cylinder {
+  width: 100%;
+  transition: transform 0.3s ease-out;
+  transform-style: preserve-3d;
 }
 
 .form-input {
-  flex: 1;
+  width: 100%;
   padding: 12px 16px;
   font-size: 16px;
   color: #000000;
   background-color: #f5f5f5;
   border: 1px solid #e0e0e0;
-  border-radius: 4px;
+  border-radius: 0;
   outline: none;
   transition: border-color 0.3s ease, background-color 0.3s ease;
+  box-sizing: border-box;
+  backface-visibility: hidden;
 }
 
 .form-input:focus {
-  border-color: #000000;
+  border-color: #cccccc;
   background-color: #ffffff;
 }
 
@@ -846,26 +941,22 @@ export default {
   background-color: #000000;
 }
 
-/* 激活状态 - 用户信息在中间时文字变黑色 */
-.active-bg .form-field label {
-  color: #000000;
-  font-weight: 500;
-}
-
-.active-bg .form-input {
-  color: #000000;
-}
-
-.active-bg .submit-btn {
-  background-color: #000000;
-  color: #ffffff;
-}
-
 /* 公司联系信息区域 */
 .company-info-section {
   background-color: #f5f5f5;
   padding: 30px 40px;
-  border-radius: 4px;
+  border-radius: 8px;
+}
+
+.company-info {
+  width: 100%;
+}
+
+/* 信息圆柱翻转容器 */
+.info-cylinder {
+  width: 100%;
+  transition: transform 0.3s ease-out;
+  transform-style: preserve-3d;
 }
 
 .success-message {
@@ -1068,10 +1159,6 @@ export default {
   .company-info-section {
     max-width: 900px;
   }
-
-  .form-row {
-    gap: 30px;
-  }
 }
 
 @media (max-width: 1024px) {
@@ -1098,11 +1185,6 @@ export default {
   .form-section,
   .company-info-section {
     max-width: 800px;
-  }
-
-  .form-row {
-    flex-direction: column;
-    gap: 20px;
   }
 }
 
@@ -1143,21 +1225,6 @@ export default {
 
   .form-section {
     margin-bottom: 30px;
-  }
-
-  .form-row {
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .form-field {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .form-field label {
-    min-width: auto;
   }
 
   .form-input {
@@ -1301,6 +1368,16 @@ export default {
   }
 
   .stack-card {
+    transition: none;
+  }
+
+  .form-section,
+  .company-info-section {
+    transition: none;
+  }
+
+  .input-cylinder,
+  .info-cylinder {
     transition: none;
   }
 }
