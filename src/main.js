@@ -1,34 +1,61 @@
-import { createApp } from 'vue'
-import App from './App.vue'
-import './style.css'
+// The Vue build version to load with the `import` command
+// (runtime-only or standalone) has been set in webpack.base.conf with an alias.
+import Vue from 'vue'
+import App from './App'
+import router from './router'
+import Element from 'element-ui'
+import 'element-ui/lib/theme-chalk/index.css'
+import axios from 'axios'
+import moment from "moment"
 
-// 创建Vue应用
-const app = createApp(App)
-
-// 移动端事件处理优化
-const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
-
-// 阻止双击缩放
-let lastTouchEnd = 0
-document.addEventListener('touchend', function (event) {
-  const now = Date.now()
-  if (now - lastTouchEnd <= 300) {
-    event.preventDefault()
+axios.interceptors.response.use(function (request) {
+  let code = request.data.code
+  if (code === "0403") {
+    router.replace({path: '/'})
+    return Promise.reject(request.data)
   }
-  lastTouchEnd = now
-}, false)
-
-// 阻止iOS Safari橡皮筋效果
-document.body.addEventListener('touchmove', function (e) {
-  if (e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
-    e.preventDefault()
+  if (code === "506"){
+    Element.Message({
+      message: '密码错误',
+      type: 'error',
+      showClose: true
+    })
+    router.replace({path: '/'})
+    return Promise.reject(request.data)
   }
-}, { passive: false })
+  if (code === "505"){
+    Element.Message({
+      message: '用户不存在',
+      type: 'error',
+      showClose: true
+    })
+    router.replace({path: '/'})
+    return Promise.reject(request.data)
+  }
+  return request
+}, function (err) {
+  console.log('错误了')
+  return Promise.reject(err)
+})
 
-// 挂载应用
-app.mount('#app')
+axios.interceptors.request.use(function (response) {
+  // console.log(response)
+  return response
+}, function (err) {
 
-// 添加移动端类名
-if (isMobile) {
-  document.documentElement.classList.add('is-mobile')
-}
+  return Promise.reject(err)
+})
+
+Vue.use(Element)
+
+Vue.prototype.$http = axios
+
+Vue.config.productionTip = false
+
+/* eslint-disable no-new */
+new Vue({
+  el: '#app',
+  router,
+  components: {App},
+  template: '<App/>'
+})
